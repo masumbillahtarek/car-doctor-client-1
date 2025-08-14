@@ -1,6 +1,8 @@
 import { createContext, useEffect, useState } from "react";
 import { createUserWithEmailAndPassword, getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
 import app from "../firebase/firebase.config";
+import axios from "axios";
+
 
 export const AuthContext = createContext();
 const auth = getAuth(app);
@@ -26,12 +28,27 @@ const AuthProvider = ({ children }) => {
 
     useEffect(() => {
         const unsubscribe = onAuthStateChanged(auth, currentUser => {
+            const userEmail=currentUser?.email||user?.email
+             const loggedUser={email:userEmail}
             setUser(currentUser);
-            console.log('current user', currentUser);
+          //  console.log('current user', currentUser);
             setLoading(false);
+      if(currentUser){
+            
+            axios.post('https://car-doctor-server-mu-murex.vercel.app/jwt',loggedUser,{withCredentials:true})
+            .then(res=>{
+                console.log('Token Response : ',res.data)
+            })
+      }else{
+     
+            axios.post('https://car-doctor-server-mu-murex.vercel.app/logout',loggedUser,{withCredentials:true})
+            .then(res=>{
+                console.log(res.data)
+            })
+      }
         });
         return () => {
-            return unsubscribe();
+             return unsubscribe();
         }
     }, [])
 
